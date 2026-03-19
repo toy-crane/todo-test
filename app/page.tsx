@@ -1,5 +1,9 @@
-import { ComponentExample } from "@/components/component-example";
+import { KanbanBoard } from "@/components/kanban/kanban-board";
 
 export default function Page() {
-return <ComponentExample />;
+  return (
+    <main className="mx-auto max-w-6xl p-6">
+      <KanbanBoard />
+    </main>
+  );
 }
