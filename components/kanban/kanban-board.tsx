@@ -59,7 +59,7 @@ export function KanbanBoard() {
               columnId={column.id}
               name={column.name}
               onAddClick={() => handleAddClick(column.id)}
-              isAddingCard={addingToColumn !== null}
+              isAdding={addingToColumn === column.id}
             >
               {addingToColumn === column.id && (
                 <CardAddForm

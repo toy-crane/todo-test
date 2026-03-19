@@ -21,7 +21,7 @@ export function KanbanColumn({
   name,
   children,
   onAddClick,
-  isAddingCard,
+  isAdding,
 }: KanbanColumnProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -74,7 +74,7 @@ export function KanbanColumn({
           <span className="text-sm font-bold">{name}</span>
           <Badge variant="secondary">{cardCount}</Badge>
         </div>
-        {!isAddingCard && (
+        {!isAdding && (
           <Button
             variant="outline"
             size="icon-xs"
@@ -85,7 +85,15 @@ export function KanbanColumn({
           </Button>
         )}
       </div>
-      <div className="flex flex-col gap-3 p-3">{children}</div>
+      <div className="flex flex-col gap-3 p-3">
+        {children}
+        {cardCount === 0 && !isAdding && (
+          <div className="flex flex-col items-center justify-center gap-2 rounded border-2 border-dashed border-border p-8 text-muted-foreground">
+            <IconClipboardList className="size-8" />
+            <p className="text-sm">카드가 없습니다</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
