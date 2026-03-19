@@ -7,6 +7,7 @@ import { KanbanCard } from "./kanban-card";
 import { CardAddForm } from "./card-add-form";
 import { CardDetailDialog } from "./card-detail-dialog";
 import { SearchFilterBar } from "./search-filter-bar";
+import { DarkModeToggle } from "./dark-mode-toggle";
 import type { Card } from "@/store/kanban-store";
 
 export function KanbanBoard() {
@@ -49,6 +50,7 @@ export function KanbanBoard() {
         <span className="text-sm font-bold">Kanban Todo</span>
         <div className="flex items-center gap-4">
           {!addingToColumn && !selectedCard && <SearchFilterBar />}
+          <DarkModeToggle />
         </div>
       </header>
       <div className="grid gap-4 md:grid-cols-3">
