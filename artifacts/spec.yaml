@@ -1,0 +1,272 @@
+version: 1
+
+scenarios:
+  - id: "KANBAN-001"
+    name: "칸반 보드 초기 렌더링"
+    given: "사용자가 앱에 처음 접속한 상태"
+    when: "페이지가 로드된다"
+    then: "'To Do', 'In Progress', 'Done' 3개 칼럼이 순서대로 표시되고, 각 칼럼의 카드 개수가 '0'으로 표시된다"
+    examples:
+      - input: {}
+        expect:
+          columns: ["To Do", "In Progress", "Done"]
+          cardCounts: [0, 0, 0]
+
+  - id: "KANBAN-002"
+    name: "카드 생성 성공"
+    given: "'To Do' 칼럼이 비어 있는 칸반 보드"
+    when: "'To Do' 칼럼의 '추가' 버튼을 클릭하고, 제목 입력란에 제목을 입력한 후 확인한다"
+    then: "'To Do' 칼럼에 해당 제목의 카드가 표시된다"
+    examples:
+      - input: { title: "장보기" }
+        expect:
+          cardText: "장보기"
+          column: "To Do"
+          cardCount: 1
+
+  - id: "KANBAN-003"
+    name: "카드 생성 실패 - 빈 제목"
+    given: "'To Do' 칼럼의 카드 추가 입력란이 표시된 상태"
+    when: "제목을 비운 채 확인 버튼을 클릭한다"
+    then: "'제목을 입력해주세요' 오류 메시지가 표시된다"
+    examples:
+      - input: { title: "" }
+        expect:
+          errorMessage: "제목을 입력해주세요"
+
+  - id: "KANBAN-004"
+    name: "카드 상세 보기"
+    given: "'To Do' 칼럼에 '장보기' 카드가 있는 칸반 보드"
+    when: "'장보기' 카드를 클릭한다"
+    then: "상세 대화상자가 열리고, 제목·설명·우선순위·태그·서브태스크 영역이 표시된다"
+    examples:
+      - input: { clickCard: "장보기" }
+        expect:
+          dialogVisible: true
+          titleField: "장보기"
+          descriptionField: true
+          priorityField: true
+          tagField: true
+          subtaskSection: true
+
+  - id: "KANBAN-005"
+    name: "카드 제목 인라인 편집"
+    given: "'장보기' 카드의 상세 대화상자가 열린 상태"
+    when: "제목을 '주간 장보기'로 수정하고 저장한다"
+    then: "카드 제목이 '주간 장보기'로 변경되어 표시된다"
+    examples:
+      - input: { newTitle: "주간 장보기" }
+        expect:
+          cardText: "주간 장보기"
+
+  - id: "KANBAN-006"
+    name: "카드 우선순위 변경"
+    given: "'장보기' 카드의 상세 대화상자가 열린 상태"
+    when: "우선순위를 '높음'으로 변경한다"
+    then: "카드에 '높음' 우선순위 배지가 표시된다"
+    examples:
+      - input: { priority: "높음" }
+        expect:
+          priorityBadge: "높음"
+
+  - id: "KANBAN-007"
+    name: "카드 태그 추가"
+    given: "'장보기' 카드의 상세 대화상자가 열린 상태"
+    when: "태그 입력란에 '생활'을 입력하고 추가한다"
+    then: "카드에 '생활' 태그가 표시된다"
+    examples:
+      - input: { tag: "생활" }
+        expect:
+          tags: ["생활"]
+
+  - id: "KANBAN-008"
+    name: "카드 삭제 확인"
+    given: "'To Do' 칼럼에 '장보기' 카드가 있는 칸반 보드"
+    when: "카드의 '삭제' 버튼을 클릭한다"
+    then: "'정말 삭제하시겠습니까?' 확인 대화상자가 표시된다"
+    examples:
+      - input: { deleteCard: "장보기" }
+        expect:
+          confirmDialog: true
+          confirmMessage: "정말 삭제하시겠습니까?"
+
+  - id: "KANBAN-009"
+    name: "카드 삭제 실행"
+    given: "'장보기' 카드의 삭제 확인 대화상자가 표시된 상태"
+    when: "'삭제' 버튼을 클릭한다"
+    then: "'장보기' 카드가 칼럼에서 사라진다"
+    examples:
+      - input: { confirm: true }
+        expect:
+          cardVisible: false
+          cardCount: 0
+
+  - id: "KANBAN-010"
+    name: "카드 삭제 취소"
+    given: "'장보기' 카드의 삭제 확인 대화상자가 표시된 상태"
+    when: "'취소' 버튼을 클릭한다"
+    then: "'장보기' 카드가 그대로 유지된다"
+    examples:
+      - input: { confirm: false }
+        expect:
+          cardVisible: true
+          cardText: "장보기"
+
+  - id: "KANBAN-011"
+    name: "칼럼 간 드래그&드롭"
+    given: "'To Do' 칼럼에 '장보기' 카드가 있는 칸반 보드"
+    when: "'장보기' 카드를 'In Progress' 칼럼으로 드래그한다"
+    then: "'In Progress' 칼럼에 '장보기'가 표시되고, 'To Do' 칼럼에서 사라진다"
+    examples:
+      - input: { card: "장보기", from: "To Do", to: "In Progress" }
+        expect:
+          toDoCount: 0
+          inProgressCount: 1
+          doneCount: 0
+          movedCardColumn: "In Progress"
+
+  - id: "KANBAN-012"
+    name: "서브태스크 추가"
+    given: "'장보기' 카드의 상세 대화상자가 열린 상태"
+    when: "서브태스크 입력란에 '우유 사기'를 입력하고 추가한다"
+    then: "체크리스트에 '우유 사기' 항목이 추가된다"
+    examples:
+      - input: { subtask: "우유 사기" }
+        expect:
+          subtaskText: "우유 사기"
+          subtaskCount: 1
+
+  - id: "KANBAN-013"
+    name: "서브태스크 토글 및 진행률"
+    given: "'장보기' 카드에 '우유 사기', '빵 사기' 서브태스크 2개가 있는 상태"
+    when: "'우유 사기' 체크박스를 클릭한다"
+    then: "'우유 사기'가 체크되고, 진행률이 '1/2'로 표시된다"
+    examples:
+      - input: { toggleSubtask: "우유 사기" }
+        expect:
+          checked: true
+          progress: "1/2"
+
+  - id: "KANBAN-014"
+    name: "제목 검색 필터링"
+    given: "'장보기', '회의록', '운동' 카드가 있는 칸반 보드"
+    when: "검색 입력란에 '장'을 입력한다"
+    then: "'장보기' 카드만 표시되고 나머지는 숨겨진다"
+    examples:
+      - input: { searchQuery: "장" }
+        expect:
+          visibleCards: ["장보기"]
+          visibleCount: 1
+
+  - id: "KANBAN-015"
+    name: "검색 초기화"
+    given: "검색어 '장'으로 필터링된 상태"
+    when: "검색어를 모두 지운다"
+    then: "모든 카드가 다시 표시된다"
+    examples:
+      - input: { searchQuery: "" }
+        expect:
+          visibleCount: 3
+
+  - id: "KANBAN-016"
+    name: "우선순위 필터"
+    given: "우선순위가 '높음'인 카드와 '낮음'인 카드가 있는 칸반 보드"
+    when: "우선순위 필터에서 '높음'을 선택한다"
+    then: "우선순위가 '높음'인 카드만 표시된다"
+    examples:
+      - input: { priorityFilter: "높음" }
+        expect:
+          visibleCardsPriority: "높음"
+
+  - id: "KANBAN-017"
+    name: "태그 필터"
+    given: "'생활' 태그가 있는 카드와 없는 카드가 있는 칸반 보드"
+    when: "태그 필터에서 '생활'을 선택한다"
+    then: "'생활' 태그가 있는 카드만 표시된다"
+    examples:
+      - input: { tagFilter: "생활" }
+        expect:
+          visibleCardTag: "생활"
+
+  - id: "KANBAN-018"
+    name: "필터 해제"
+    given: "우선순위 '높음' 필터가 적용된 상태"
+    when: "필터를 해제한다"
+    then: "모든 카드가 다시 표시된다"
+    examples:
+      - input: { clearFilter: true }
+        expect:
+          allCardsVisible: true
+
+  - id: "KANBAN-019"
+    name: "다크모드 전환"
+    given: "라이트 모드인 앱"
+    when: "헤더의 다크모드 토글을 클릭한다"
+    then: "앱이 다크 모드로 전환된다"
+    examples:
+      - input: { toggleDarkMode: true }
+        expect:
+          darkMode: true
+
+  - id: "KANBAN-020"
+    name: "라이트모드 복귀"
+    given: "다크 모드인 앱"
+    when: "헤더의 다크모드 토글을 다시 클릭한다"
+    then: "앱이 라이트 모드로 복귀한다"
+    examples:
+      - input: { toggleDarkMode: true }
+        expect:
+          darkMode: false
+
+  - id: "KANBAN-021"
+    name: "localStorage 데이터 유지"
+    given: "카드를 추가하고 'In Progress'로 이동한 상태"
+    when: "페이지를 새로고침한다"
+    then: "모든 카드와 칼럼 위치가 그대로 유지된다"
+    examples:
+      - input: { reload: true }
+        expect:
+          cardText: "장보기"
+          cardColumn: "In Progress"
+
+  - id: "KANBAN-022"
+    name: "카드 추가 입력란 표시"
+    given: "'To Do' 칼럼이 비어 있는 칸반 보드"
+    when: "'To Do' 칼럼의 '추가' 버튼을 클릭한다"
+    then: "제목 입력란이 나타난다"
+    examples:
+      - input: { clickAdd: "To Do" }
+        expect:
+          inputVisible: true
+
+  - id: "KANBAN-023"
+    name: "서브태스크 1개 완료 진행률"
+    given: "'장보기' 카드에 '우유 사기' 서브태스크 1개가 있는 상태"
+    when: "'우유 사기' 체크박스를 클릭한다"
+    then: "'우유 사기'가 체크되고, 진행률이 '1/1'로 표시된다"
+    examples:
+      - input: { toggleSubtask: "우유 사기" }
+        expect:
+          checked: true
+          progress: "1/1"
+
+  - id: "KANBAN-024"
+    name: "검색과 필터 동시 적용"
+    given: "'장보기'(우선순위 높음, 태그 생활), '회의록'(우선순위 높음), '운동'(우선순위 낮음, 태그 생활) 카드가 있는 칸반 보드"
+    when: "검색어 '장'을 입력하고 우선순위 '높음' 필터를 선택한다"
+    then: "검색어와 필터 조건을 모두 만족하는 '장보기' 카드만 표시된다"
+    examples:
+      - input: { searchQuery: "장", priorityFilter: "높음" }
+        expect:
+          visibleCards: ["장보기"]
+          visibleCount: 1
+
+  - id: "KANBAN-025"
+    name: "다크모드 설정 localStorage 유지"
+    given: "다크 모드로 전환한 상태"
+    when: "페이지를 새로고침한다"
+    then: "다크 모드가 유지된다"
+    examples:
+      - input: { reload: true }
+        expect:
+          darkMode: true
