@@ -65,8 +65,8 @@ export function KanbanCard({ card, columnId, onClick }: KanbanCardProps) {
         </div>
       )}
       {card.subtasks.length > 0 && (
-        <div className="mt-2 flex items-center gap-2">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+        <div className="mt-2">
+          <div className="h-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-primary"
               style={{
@@ -74,10 +74,6 @@ export function KanbanCard({ card, columnId, onClick }: KanbanCardProps) {
               }}
             />
           </div>
-          <span className="text-xs text-muted-foreground">
-            {card.subtasks.filter((s) => s.completed).length}/
-            {card.subtasks.length}
-          </span>
         </div>
       )}
     </div>
