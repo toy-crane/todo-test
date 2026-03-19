@@ -6,6 +6,7 @@ import { KanbanColumn } from "./kanban-column";
 import { KanbanCard } from "./kanban-card";
 import { CardAddForm } from "./card-add-form";
 import { CardDetailDialog } from "./card-detail-dialog";
+import { SearchFilterBar } from "./search-filter-bar";
 import type { Card } from "@/store/kanban-store";
 
 export function KanbanBoard() {
@@ -47,7 +48,7 @@ export function KanbanBoard() {
       <header className="mb-6 flex items-center justify-between rounded-lg border border-border bg-card px-5 py-3">
         <span className="text-sm font-bold">Kanban Todo</span>
         <div className="flex items-center gap-4">
-          {/* 검색/필터는 Task 9, 다크모드 토글은 Task 10에서 구현 */}
+          {!addingToColumn && !selectedCard && <SearchFilterBar />}
         </div>
       </header>
       <div className="grid gap-4 md:grid-cols-3">
